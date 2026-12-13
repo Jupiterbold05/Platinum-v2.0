@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXUS-MD Local Pairing</title>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1220; --panel: #121c2e; --line: #263752; --text: #edf4ff; --muted: #9eb0ca; --accent: #3ddc97; --danger: #ff7b7b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at top, #172947, var(--bg) 55%); color: var(--text); font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { width: min(100%, 520px); background: rgba(18, 28, 46, .96); border: 1px solid var(--line); border-radius: 20px; padding: 30px; box-shadow: 0 20px 70px rgba(0,0,0,.35); }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    p { color: var(--muted); }
+    label { display: block; margin: 22px 0 8px; font-weight: 650; }
+    input, button { width: 100%; border-radius: 10px; padding: 13px 14px; font: inherit; }
+    input { border: 1px solid var(--line); background: #0d1728; color: var(--text); }
+    button { margin-top: 14px; border: 0; background: var(--accent); color: #062115; font-weight: 750; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .6; }
+    .code-row { display: flex; align-items: center; gap: 10px; margin: 14px 0; }
+    .code-row .code { flex: 1; margin: 0; }
+    .copy-button { width: auto; flex: 0 0 auto; margin: 0; padding: 10px 13px; background: #243653; color: var(--text); border: 1px solid #3c5377; font-size: 14px; }
+    .copy-button.copied { background: var(--accent); color: #062115; border-color: var(--accent); }
+    @media (max-width: 420px) { .code-row { align-items: stretch; flex-direction: column; } .copy-button { width: 100%; } }
+    .card { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: rgba(8, 15, 28, .55); }
+    .status { font-weight: 700; }
+    .code { margin: 14px 0; color: var(--accent); font: 800 31px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-align: center; }
+    .error { color: var(--danger); }
+    ol { color: var(--muted); padding-left: 22px; }
+    code { color: var(--text); }
+    .small { font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>NEXUS-MD pairing</h1>
+    <p>Pair this bot directly with WhatsApp. After you enter the code in WhatsApp, the bot connects automatically and keeps its credentials in its local <code>session/</code> directory.</p>
+
+    <form id="pairForm">
+      <label for="phone">WhatsApp number with country code</label>
+      <input id="phone" name="phone" inputmode="numeric" autocomplete="tel" placeholder="2348012345678" pattern="[0-9]{7,15}" required>
+      <button id="submit" type="submit">Get pairing code</button>
+    </form>
+
+    <section class="card" aria-live="polite">
+      <div id="status" class="status">Waiting for a phone number.</div>
+      <div class="code-row">
+        <div id="code" class="code" hidden></div>
+        <button id="copyCode" class="copy-button" type="button" hidden>Copy code</button>
+      </div>
+      <div id="instructions" hidden>
+        <ol>
+          <li>Open WhatsApp on the phone you entered.</li>
+          <li>Go to <strong>Settings → Linked devices → Link a device</strong>.</li>
+          <li>Choose <strong>Link with phone number instead</strong>.</li>
+          <li>Enter the code shown above.</li>
+        </ol>
+        <p class="small">Once WhatsApp accepts the code, leave this bot running. No session ID needs to be copied or sent.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector('#pairForm');
+    const phone = document.querySelector('#phone');
+    const submit = document.querySelector('#submit');
+    const status = document.querySelector('#status');
+    const code = document.querySelector('#code');
+    const copyCode = document.querySelector('#copyCode');
+    const instructions = document.querySelector('#instructions');
+    let timer;
+
+    function render(data) {
+      if (!data) return;
+      status.textContent = data.status === 'connected' ? 'Connected to WhatsApp.' :
+        data.status === 'code' ? 'Pairing code ready.' :
+        data.status === 'ready' ? 'Bot is ready; requesting a pairing code…' :
+        data.status === 'requesting' || data.status === 'queued' ? 'Requesting a pairing code…' :
+        data.status === 'disconnected' ? 'Disconnected. Start pairing again if needed.' :
+        data.error || 'Waiting for pairing.';
+      status.classList.toggle('error', data.status === 'error');
+      if (data.code) {
+        code.hidden = false;
+        code.textContent = data.code;
+        copyCode.hidden = false;
+        copyCode.disabled = false;
+        copyCode.textContent = 'Copy code';
+        copyCode.classList.remove('copied');
+        instructions.hidden = false;
+      }
+      if (data.status === 'connected') {
+        code.hidden = true;
+        copyCode.hidden = true;
+        instructions.hidden = false;
+        instructions.querySelector('.small').textContent = 'Pairing succeeded. The bot is now connected automatically.';
+        submit.disabled = false;
+      }
+    }
+
+    async function copyPairingCode() {
+      const value = code.textContent.trim();
+      if (!value) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const helper = document.createElement('textarea');
+          helper.value = value;
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.appendChild(helper);
+          helper.focus();
+          helper.select();
+          if (!document.execCommand('copy')) throw new Error('Copy command failed');
+          helper.remove();
+        }
+        copyCode.textContent = 'Copied!';
+        copyCode.classList.add('copied');
+        setTimeout(() => { copyCode.textContent = 'Copy code'; copyCode.classList.remove('copied'); }, 1800);
+      } catch {
+        copyCode.textContent = 'Select manually';
+        setTimeout(() => { copyCode.textContent = 'Copy code'; }, 1800);
+      }
+    }
+    copyCode.addEventListener('click', copyPairingCode);
+
+    async function refresh() {
+      try { render(await (await fetch('/nexus/status', { cache: 'no-store' })).json()); } catch {}
+    }
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true; code.hidden = true; instructions.hidden = true;
+      status.textContent = 'Starting local pairing…'; status.classList.remove('error');
+      try {
+        const response = await fetch('/nexus/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone.value }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Pairing request failed');
+        render(data); clearInterval(timer); timer = setInterval(refresh, 1500);
+      } catch (error) { status.textContent = error.message; status.classList.add('error'); submit.disabled = false; }
+    });
+    refresh();
+  </script>
+</body>
+</html>

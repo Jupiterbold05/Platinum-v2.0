@@ -1,0 +1,29 @@
+# Secrets and environment files
+.env
+.env.*
+config.env
+
+# WhatsApp authentication/session data
+session/
+
+# Runtime databases and stores
+data/*.db
+data/*.db-*
+lib/store.json
+store/
+
+# Temporary and generated files
+temp/
+logs/
+backups/
+review-artifacts/
+*.log
+*.pid
+
+# Dependencies
+node_modules/
+
+# OS/editor files
+.DS_Store
+.vscode/
+.idea/

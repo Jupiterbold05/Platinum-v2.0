@@ -5,7 +5,9 @@
   "logo": "https://files.catbox.moe/9nrr5j.jpg",
   "keywords": ["whatsapp", "bot", "nexus"],
   "env": {
-    "SESSION_ID":     { "description": "Your NEXUS-MD= session ID", "required": true },
+    "SESSION_ID":     { "description": "Legacy remote session ID (not required for local pairing)", "required": false },
+    "AUTO_PAIRING":   { "description": "Pair locally through /pair", "required": false, "value": "true" },
+    "REMOTE_SESSION_RECOVERY": { "description": "Enable legacy remote session recovery only when explicitly needed", "required": false, "value": "false" },
     "OWNER_NUMBER":   { "description": "Your WhatsApp number (e.g. 2348012345678)", "required": true },
     "OWNER_NAME":     { "description": "Your name", "required": false, "value": "Owner" },
     "BOT_NAME":       { "description": "Bot name", "required": false, "value": "NEXUS-MD" },
