@@ -30,6 +30,7 @@ function loadCommand() {
       helpers,
       state,
       command: registrations.find(item => item.options.pattern === 'antidelete').handler,
+      statusCommand: registrations.find(item => item.options.pattern === 'antideletestatus').handler,
     };
   } finally {
     Module._load = originalLoad;
@@ -66,4 +67,19 @@ test('Nexus anti-delete command accepts phone numbers/JIDs/LIDs and can clear it
   assert.equal(state.recipient, '123@lid');
   await invoke(command, ['target', 'off']);
   assert.equal(state.recipient, null);
+});
+
+test('Nexus anti-delete reports already-on/off states without changing them', async () => {
+  const { command, statusCommand, state } = loadCommand();
+  state.gc = true;
+  const alreadyOn = await invoke(command, ['group', 'on']);
+  assert.match(alreadyOn, /already ON for \*groups\*/i);
+  assert.equal(state.gc, true);
+
+  let response = '';
+  await statusCommand({}, {}, {}, { isOwner: true, args: ['on'], reply: async text => { response = text; } });
+  // The dedicated status command shares the same persisted scope state.
+  assert.equal(state.status, true);
+  await statusCommand({}, {}, {}, { isOwner: true, args: ['on'], reply: async text => { response = text; } });
+  assert.match(response, /already ON/i);
 });

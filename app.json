@@ -1,7 +1,7 @@
 {
   "name": "NEXUS-MD",
   "description": "NEXUS-MD WhatsApp Bot",
-  "repository": "https://github.com/Jupiterbold05/Platinum-v2.0",
+  "repository": "https://github.com/Jupiterbold05/Nexus MD",
   "logo": "https://files.catbox.moe/9nrr5j.jpg",
   "keywords": ["whatsapp", "bot", "nexus"],
   "env": {

@@ -1,0 +1,97 @@
+PASS syntax:torn.js: ok
+PASS syntax:economy.js: ok
+PASS syntax:biz.js: ok
+PASS syntax:location_war.js: ok
+PASS ipo:value-order-can-consume-final-remainder: dollar orders are capped to the exact final fractional primary remainder
+PASS ipo:fractional-player-company-sale: listed player-company fractions can be sold
+PASS ipo:secondary-opens-at-zero: zero remaining primary shares are displayed as secondary market OPEN
+PASS ipo:primary-issuer-settlement: primary sales credit the issuer only for shares consumed from primary float
+PASS ipo:bounded-repricing: valuation anchor and visible tick are bounded
+PASS children:biological-identity-key: parent set plus birth timestamp outranks mutable/generated IDs
+PASS children:activation-reuses-existing-player: second parent activation reuses the canonical active child player
+PASS children:full-profile-alias: childprofile is an alias of full childstatus
+PASS children:startup-dedupe: startup cleanup removes duplicate child subdocuments instead of only ghosts
+PASS children:coparent-parentids-sync: sync uses biological parent IDs even if spouse/ex records are stale
+PASS children:player-schema-identity-and-autonomy: activated child Player documents persist parent identity and autonomy state
+PASS children:activation-initializes-talents: activated children receive normal player talent initialization and registration
+PASS children:autonomous-talent-actions: children can independently practise and activate talents
+PASS children:autonomous-fishing-hunting-search: autonomous children participate in fishing, hunting, and search systems
+PASS children:autonomous-pet-actions: autonomous children can make independent pet decisions with real pet mechanics
+PASS children:decision-history-persisted: every autonomous decision records an outcome and bounded history
+PASS children:activity-observer-command: parents can observe activity without directing or disabling autonomy
+PASS children:full-player-rankings: activated children are included in talent, casino, and crypto ranking systems
+PASS creator:two-authorized-ids: the two currently designated creator accounts are represented and the removed account is absent
+PASS creator:godmode-command: godmode grants supported maxed progression and asset categories
+PASS catalog:shop-readiness-after-wipe: shop commands await and can retry catalog seeding after a database wipe
+PASS catalog:stock-readiness-after-wipe: stock commands await and can retry market seeding after a database wipe
+PASS crypto:market-command-and-errors: crypto market, purchase, and sale paths return visible responses
+PASS settlement:crypto-recipient-save: crypto transfers persist recipients without attempting to update immutable _id
+PASS settlement:stock-map-save: stock transfers explicitly persist both source and recipient portfolio Maps
+PASS shop:inventory-map-save: shop purchases explicitly persist inventory and property Map mutations
+PASS discover:level-one-cap: discovery rewards scale by level and level 1 is capped at the beginner range
+PASS education:diploma-degree-phd: education labels preserve Diploma, add Degree, and keep PhD as the fourth level
+PASS faction:membership-reconciliation: player faction references are recovered from authoritative owner/member records
+PASS faction:legacy-dues-safe-init: repaired or legacy faction members are not charged an artificial dues backlog
+PASS children:identity-alias-dedupe: child records merge by stable biological, child, and activated-player identities instead of mutable names
+PASS children:shared-conception-lock: both parents share one persistent atomic conception cooldown
+PASS children:canonical-parent-actions: feeding, play, schooling, and rename mutate the canonical child record across co-parents
+PASS children:drop-placeholder-records: malformed Baby/default child subdocuments are removed during every normalization pass
+PASS children:sync-dedupes-before-save: co-parent synchronization cannot persist duplicate or malformed child entries
+PASS company:investment-no-replica-set-dependency: company investment works on ordinary MongoDB deployments without requiring transactions
+PASS talent:twenty-two-base-pair-recipes: uploaded two-talent fusion recipe set is represented with real context effects
+PASS talent:preserve-originals-and-mastered-gate: fusion requires mastered bases and leaves both original talents available
+PASS talent:recipe-effects-applied: fusion passive and active effects are wired into gameplay and display
+PASS faction:immediate-war-increments-counters: immediate faction war results increment winner and loser counters
+PASS faction:active-war-increments-counters: active faction-war resolution increments counters and writes history
+PASS faction:war-history-persisted: both faction sides receive an auditable war-history entry
+PASS faction:schema-counters: faction schema defines persisted win/loss counters
+PASS faction:info-uses-schema-counters: faction info renders the same persisted counters updated by settlement
+PASS faction:history-capped: war history is capped to avoid unbounded faction documents
+PASS combat:no-troop-bonus-in-player-profiles: player combat and stable CP profiles use player stats/gear/pets only
+PASS combat:ordinary-pvp-no-troop-lookup: ordinary PvP does not load or pass troop power into attack profiles
+PASS combat:city-raid-retains-troops: troop power remains available to the separate governor city-raid system
+PASS troops:no-direct-player-raid: troop raid no longer accepts or advertises player targets
+PASS troops:governor-only: city raid requires source city leaderId to equal initiating player
+PASS troops:active-city-war: city raid is available only for an active city war
+PASS troops:city-defense-not-player-duel: defense includes target city population/residents rather than selecting one player
+PASS troops:ordinary-pvp-separation: ordinary player attack remains separate from troop raid
+PASS troops:city-loot-ledgers: cash, goods, victim losses, and receipts are recorded
+PASS troops:city-hooks: canonical city normalization is exported for cross-module use
+PASS creator:admin-command-suite: creator has bounded stat, talent, skill, balance, status, inspection, audit, and force-control commands
+PASS creator:bounded-and-audited: creator mutations are bounded, creator-only, persisted, and auditable
+PASS creator:target-resolution: creator controls support reply, mention, and raw account target resolution
+PASS creator:talent-catalog-gate: settalent accepts catalog talents only and bounds levels
+PASS business:manager-collects-owner-business: active managers collect against the owner document while settlements credit the owner
+PASS business:ai-manager-treasury-only: AI maintenance and growth spending cannot draw from personal wallet funds
+PASS business:efcc-withdrawal-case: manager withdrawals are distinct from ordinary operating purchases and create auditable cases
+PASS business:efcc-recovery-enforcement: EFCC can seize available wallet funds, retain outstanding liability, and enforce jail
+PASS business:airport-manager-operations: active managers can buy aircraft, open routes, and fund airport maintenance from treasury
+PASS business:restaurant-manager-operations: active managers can hire restaurant staff and change restaurant configuration
+PASS business:farm-manager-operations: active managers can plant, buy livestock, and feed animals from the business treasury
+PASS business:export-manager-operations: farm, drug, and city-contract shipments resolve against the owner business document
+PASS business:drug-manager-operations: active managers can manufacture and collect drug batches without using personal funds
+PASS business:import-manager-treasury: nightclub import escrow is funded by the business treasury and settles to the owner
+PASS business:logistics-manager-operations: active managers can use the logistics fleet as a carrier
+PASS business:ai-wide-operations: AI manager operates production, livestock, restaurant, and airport workflows
+PASS business:ai-real-growth-spending: AI growth mutates equipment, level, staffing, route, fleet, and assignment state from treasury
+PASS business:ai-partial-restock: AI buys affordable partial stock instead of silently skipping a needed restock
+PASS business:ai-rehires-quitters: AI growth replaces staff who quit when the treasury can afford it
+PASS business:ai-aggressive-policy: aggressive mode is explicit, treasury-funded, reserve-protected, and backward compatible with growth
+PASS business:ai-trade-aggressive: aggressive AI performs real exports and logistics settlement rather than cosmetic logging
+PASS business:ai-paid-service: enabled AI manager is billed on every collection rather than being free when idle
+PASS business:methlab-ai-diagnostics: Meth Lab exposes real idle/active/ready AI state and persists the latest run
+PASS player:wallet-command: player wallet remains distinct from the business treasury command
+PASS player:loan-consent: player-to-player loans require explicit borrower acceptance or decline
+PASS business:sale-and-liquidation: businesses support AI valuation, consented player sales, and permanent liquidation
+PASS business:public-listings: business owners can list publicly and eligible players can purchase listings
+PASS business:manager-offer-target-parsing: human-manager offers accept WhatsApp mentions and raw phone/account numbers
+PASS business:farm-crop-visibility: players can inspect planted crop plots and the guide explains the crop workflow
+PASS business:manager-collect-persistence: manager collection persists and settles against the owner document
+PASS business:manager-audit-history: business history separates owner, human-manager, AI-manager, and system actions
+PASS economy:drain-only-statement-persistence: property tax and wealth/maintenance drains persist even on a drain-only login
+PASS economy:unified-drain-toggle: canonical and legacy tax commands synchronize one master drain state
+PASS crypto:realized-profit-accounting: crypto sale principal is cash flow while realized profit is earned income
+PASS crypto:transfer-not-income: crypto transfers and payments do not inflate earned-income totals
+PASS crypto:statement-pnl-context: statement shows crypto portfolio context and directs to detailed P&L
+PASS crypto:sell-all: players can sell an entire crypto holding with sellcrypto COIN all
+SUMMARY 96 checks, 0 failures

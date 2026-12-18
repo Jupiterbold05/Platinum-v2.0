@@ -58,3 +58,12 @@ test('fromMe-only commands remain protected by the shared gate', () => {
   assert.equal(canDispatchCommand({ cmdData, trigger: 'ownercommand', isOwner: false, isSudo: false, fromMe: false }), false);
   assert.equal(canDispatchCommand({ cmdData, trigger: 'ownercommand', isOwner: false, isSudo: false, fromMe: true }), true);
 });
+
+test('status saver commands require owner or Sudo in both public and private modes', () => {
+  const cmdData = { pattern: 'save', ownerOrSudo: true };
+  for (const fromMe of [false, true]) {
+    assert.equal(canDispatchCommand({ cmdData, trigger: 'save', isOwner: false, isSudo: false, fromMe }), false);
+    assert.equal(canDispatchCommand({ cmdData, trigger: 'save', isOwner: true, isSudo: false, fromMe }), true);
+    assert.equal(canDispatchCommand({ cmdData, trigger: 'save', isOwner: false, isSudo: true, fromMe }), true);
+  }
+});
